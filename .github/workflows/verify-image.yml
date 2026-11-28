@@ -1,0 +1,38 @@
+name: Verify Image
+
+# Builds the android image on both architectures and runs the smoke test (build.sh --build), without
+# pushing anything. publish_images.yml only runs on develop and releases, so without this a change to the
+# image is first built, per architecture, after it is merged.
+
+on:
+  pull_request:
+    paths:
+      - Dockerfile
+      - build.sh
+      - common.sh
+      - scripts/**
+      - tests/**
+      - .github/workflows/verify-image.yml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and smoke test (android 37, ${{ matrix.arch }})
+    runs-on: ${{ matrix.arch == 'amd64' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build the image and run the smoke test
+        run: ./build.sh --target android --android-api 37 --build-tools 37.0.0 --cmdtools 15859902 --arch ${{ matrix.arch }} --build

@@ -6,8 +6,14 @@
 # usage: tests/generate-bundletool-fixture.sh <path/to/aapt2> <path/to/android.jar>
 set -eu
 
-aapt2=$1
-android_jar=$2
+# The script changes directory below: make caller-relative paths absolute first. A bare
+# command name for aapt2 (no slash) is looked up through PATH as usual.
+abs_path() { echo "$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"; }
+case "$1" in
+  */*) aapt2=$(abs_path "$1") ;;
+  *) aapt2=$1 ;;
+esac
+android_jar=$(abs_path "$2")
 out=$(cd "$(dirname "$0")" && pwd)/fixtures/base-module.zip
 
 work=$(mktemp -d)
