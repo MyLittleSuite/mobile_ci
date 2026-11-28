@@ -7,6 +7,7 @@ Strongly inspired from [docker-android](https://github.com/faberNovel/docker-and
 The Android image contains the following software:
 * Android SDK (platform-tools, build-tools, platforms)
 * Bundler
+* [bundletool](https://developer.android.com/tools/bundletool) (`bundletool` command; native `aapt2` from the distro `aapt` package on arm64)
 * Java (OpenJDK 8, 11, 17 and 21, default 21)
 * jenv
 * rbenv
@@ -15,6 +16,7 @@ The Android image contains the following software:
 The Flutter image contains the following software:
 * Android SDK (platform-tools, build-tools, platforms)
 * Bundler
+* [bundletool](https://developer.android.com/tools/bundletool) (`bundletool` command; native `aapt2` from the distro `aapt` package on arm64)
 * Dart
 * Flutter
 * FVM

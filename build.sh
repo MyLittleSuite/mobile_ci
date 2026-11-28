@@ -135,6 +135,14 @@ very_good --version"
   fi
 
   docker run --rm --entrypoint sh "$full_image_name" -c "$checks"
+
+  # Builds an AAB from a tiny fixture and converts it to a universal APK: unlike
+  # `bundletool version` it runs aapt2, which is what breaks on the wrong architecture
+  if [ "$target" = "android" ]; then
+    docker run --rm --entrypoint sh \
+      --volume "$here/tests:/tests:ro" \
+      "$full_image_name" /tests/bundletool-smoke.sh
+  fi
 }
 
 if [ "$build" = true ]; then

@@ -1,0 +1,23 @@
+#!/bin/sh
+# bundletool launcher.
+#
+# The aapt2 embedded in bundletool-all.jar is an x86-64 Linux binary, so on arm64 images
+# `build-apks` (which runs aapt2 to convert the resources) cannot work with it. The arm64
+# image installs the distro `aapt` package (native /usr/bin/aapt2): use it for build-apks,
+# unless the caller passed --aapt2 explicitly (`--aapt2=<path>` or `--aapt2 <path>`). On amd64
+# /usr/bin/aapt2 does not exist and the embedded binary is used.
+if [ "${1:-}" = "build-apks" ] && [ -x /usr/bin/aapt2 ]; then
+  has_aapt2=false
+  # Look at each argument on its own: a value that merely contains "--aapt2" (for example
+  # --output="/tmp/a --aapt2=b") is not the flag
+  for arg in "$@"; do
+    case "$arg" in
+      --aapt2 | --aapt2=*) has_aapt2=true ;;
+    esac
+  done
+  if [ "$has_aapt2" = false ]; then
+    set -- "$@" --aapt2=/usr/bin/aapt2
+  fi
+fi
+
+exec java -jar /opt/bundletool/bundletool.jar "$@"

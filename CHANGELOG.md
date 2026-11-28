@@ -1,3 +1,10 @@
+## 1.5.1
+* Added `bundletool` 1.18.3 to the `android` image (`/opt/bundletool/bundletool.jar`, `bundletool` command in `PATH`), verified with a SHA-256 checksum. It allows converting an AAB to a universal APK (`bundletool build-apks --mode=universal`) without a second Gradle build, e.g. for e2e tests
+* arm64: the `aapt2` embedded in `bundletool-all.jar` is an x86-64 binary, so the arm64 image installs the distro `aapt` package and the `bundletool` launcher (`scripts/bundletool`) passes its native `/usr/bin/aapt2` to `build-apks` (unless `--aapt2` is given)
+* The `bundletool` launcher looks at each argument on its own when deciding whether the caller already passed `--aapt2`/`--aapt2=<path>`, so a value that merely contains `--aapt2` does not suppress the native `aapt2`
+* Added the `Verify Image` workflow: on pull requests that touch the image it builds the android image on amd64 and arm64 runners and runs the smoke test, without pushing (`publish_images.yml` only runs on `develop` and releases)
+* `build.sh` smoke test builds an AAB from a minimal committed base module (`tests/fixtures/base-module.zip`, see `tests/generate-bundletool-fixture.sh`) and converts it to a universal APK (`tests/bundletool-smoke.sh`), so `aapt2` is actually exercised on both architectures
+
 ## 1.5.0
 * Added `Java (OpenJDK)` 21, set as default via `jenv global 21`
 * Added `Android API` 37

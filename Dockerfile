@@ -151,3 +151,22 @@ RUN sdkmanager --sdk_root=$ANDROID_HOME --install \
   "platform-tools" \
   "build-tools;${android_build_tools}" \
   "platforms;${android_api}"
+
+## Install bundletool (AAB -> APK conversion, e.g. `bundletool build-apks --mode=universal` for e2e tests)
+## The jar is architecture independent, but the aapt2 embedded in it is an x86-64 binary: on arm64
+## install the distro `aapt` package (native /usr/bin/aapt2), which the launcher passes to build-apks
+ARG bundletool_version=1.18.3
+ARG bundletool_sha256=a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29
+RUN mkdir -p /opt/bundletool && \
+    wget --quiet --output-document=/opt/bundletool/bundletool.jar https://github.com/google/bundletool/releases/download/${bundletool_version}/bundletool-all-${bundletool_version}.jar && \
+    echo "${bundletool_sha256}  /opt/bundletool/bundletool.jar" | sha256sum --check --strict -
+RUN if [ "$arch" = "arm64" ] ; \
+  then \
+    apt-get update && \
+    apt-get install --no-install-recommends -y aapt && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/* ; \
+  else \
+    echo "Skipping distro aapt installation (the aapt2 embedded in bundletool runs on $arch)" ; \
+  fi
+COPY scripts/bundletool /usr/local/bin/bundletool
